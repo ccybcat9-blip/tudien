@@ -406,34 +406,20 @@ function wire() {
   $('eItal').onclick = () => wrapSel('i');
   let pt; const pv = () => { clearTimeout(pt); pt = setTimeout(preview, 250); };
   $('eMeaning').addEventListener('input', pv); $('eWord').addEventListener('input', pv);
-  // Vuốt từ trái sang phải ở bất kỳ đâu trên trang nghĩa để quay lại danh sách (trang trượt theo ngón tay)
-  const dp = $('detailPane');
-  let sx = null, sy = 0, dx = 0, mode = 0, st = 0;          // mode: 0 chưa rõ, 1 vuốt ngang, -1 cuộn dọc
-  dp.addEventListener('touchstart', e => {
-    if (isWide() || e.touches.length > 1) { sx = null; return; }
-    const t = e.touches[0]; sx = t.clientX; sy = t.clientY; dx = 0; mode = 0; st = Date.now();
-    dp.style.transition = ''; dp.style.transform = '';
-  }, { passive: true });
-  dp.addEventListener('touchmove', e => {
-    if (sx === null) return;
-    const t = e.touches[0], mx = t.clientX - sx, my = t.clientY - sy;
-    if (mode === 0 && (Math.abs(mx) > 8 || Math.abs(my) > 8)) mode = (mx > 0 && Math.abs(mx) > Math.abs(my)) ? 1 : -1;
-    if (mode !== 1) return;
-    e.preventDefault();
-    dx = Math.max(0, mx);
-    dp.style.transition = 'none';
-    dp.style.transform = `translateX(${dx}px)`;
-  }, { passive: false });
-  const endSwipe = () => {
-    if (sx === null) return;
+  // Đang xem nghĩa: vuốt từ trái sang phải = bấm nút "‹ Danh sách"
+  let sx = null, sy = 0;
+  document.addEventListener('touchstart', e => {
     sx = null;
-    dp.style.transition = ''; dp.style.transform = '';      // luôn trả trang về trạng thái bình thường
-    if (mode !== 1) return;
-    const fast = dx > 40 && Date.now() - st < 300;          // vuốt nhanh một cái cũng được
-    if (fast || dx > Math.min(90, dp.clientWidth * 0.22)) closeDetail();
-  };
-  dp.addEventListener('touchend', endSwipe, { passive: true });
-  dp.addEventListener('touchcancel', endSwipe, { passive: true });
+    if (!document.body.classList.contains('showDetail') || e.touches.length !== 1) return;
+    if (!$('editSheet').classList.contains('hidden') || !$('menuSheet').classList.contains('hidden')) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (sx === null) return;
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = Math.abs(t.clientY - sy);
+    sx = null;
+    if (dx > 60 && dy < dx * 0.7) $('btnBack').click();
+  }, { passive: true });
 }
 
 // ================= Khởi động =================

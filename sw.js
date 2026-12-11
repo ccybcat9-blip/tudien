@@ -1,5 +1,5 @@
 // Lưu app và dữ liệu vào máy để dùng khi không có mạng.
-const APP = 'tudien-app-v4';      // tăng số này khi sửa giao diện
+const APP = 'tudien-app-v5';      // tăng số này khi sửa giao diện
 const DATA = 'tudien-data-v1';    // tăng số này khi đổi dữ liệu từ điển gốc
 const APP_FILES = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 const DATA_FILES = ['data/lv.json', 'data/vl.json'];
@@ -32,10 +32,15 @@ self.addEventListener('fetch', e => {
     // Dữ liệu: lấy trong máy trước, chỉ tải khi chưa có
     e.respondWith(caches.open(DATA).then(async c => (await c.match(e.request)) || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; })));
   } else {
-    // Giao diện: mở ngay bản trong máy (nhanh, không cần mạng), đồng thời tải bản mới cho lần mở sau
+    // Giao diện: thử lấy bản mới trên mạng (tối đa 3 giây), không được thì dùng bản trong máy
     e.respondWith(caches.open(APP).then(async c => {
+      const net = fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; });
+      const timeout = new Promise(res => setTimeout(res, 3000));
+      try {
+        const r = await Promise.race([net, timeout]);
+        if (r) return r;
+      } catch (err) {}
       const cached = await c.match(e.request, { ignoreSearch: true });
-      const net = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; });
       if (cached) { e.waitUntil(net.catch(() => {})); return cached; }
       return net.catch(() => c.match('index.html'));
     }));

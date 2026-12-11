@@ -34,7 +34,7 @@ button{font-family:inherit;cursor:pointer}
 #list li.msg{white-space:normal;color:#666;font-size:16px;background:none}
 .fab{position:absolute;right:16px;bottom:calc(var(--sb) + 16px);width:56px;height:56px;border-radius:28px;border:0;background:var(--strong);color:#fff;font-size:30px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 
-#detailPane{left:0;right:0;touch-action:pan-y pinch-zoom;transform:translateX(100%);transition:transform .22s ease;display:flex;flex-direction:column;box-shadow:-4px 0 12px rgba(0,0,0,.15)}
+#detailPane{left:0;right:0;transform:translateX(100%);transition:transform .22s ease;display:flex;flex-direction:column;box-shadow:-4px 0 12px rgba(0,0,0,.15)}
 body.showDetail #detailPane{transform:none}
 .dbar{display:flex;align-items:center;gap:4px;padding:6px 8px;background:var(--light);border-bottom:1px solid rgba(0,0,0,.1)}
 .dbar .sp{flex:1}
