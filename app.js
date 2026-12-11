@@ -424,6 +424,22 @@ async function fetchJson(url, onProgress) {
   return JSON.parse(new TextDecoder().decode(buf));
 }
 
+// Bản cập nhật do app Windows đăng lên (data/updates.json). Áp dụng trước các sửa đổi trên chính iPhone.
+let serverUpdate = null;
+async function applyServerUpdates() {
+  try {
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000);
+    const res = await fetch('data/updates.json?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
+    clearTimeout(tm);
+    if (!res.ok) return;
+    const o = await res.json();
+    if (!o || !Array.isArray(o.upserts)) return;
+    for (const id of o.deletes || []) all.delete(id);
+    for (const x of o.upserts) all.set(x.id, mk(x.id, x.d, x.w, x.m, x.r || ''));
+    serverUpdate = { date: o.date, n: o.upserts.length + (o.deletes || []).length };
+  } catch (e) { console.warn('updates', e); }
+}
+
 async function start() {
   setFont(fontPx);
   wire();
@@ -437,6 +453,7 @@ async function start() {
     await new Promise(r => setTimeout(r, 0));
     [lv, vl].forEach((rows, d) => rows.forEach((r, i) => { const id = d * 1000000 + i + 1; all.set(id, mk(id, d, r[0], r[1], r[2])); }));
     baseCount = all.size;
+    await applyServerUpdates();
     try { idb = await openDb(); (await getEdits()).forEach(applyEdit); } catch (e) { console.warn(e); }
     rebuild();
   } catch (e) {
@@ -447,6 +464,10 @@ async function start() {
   runSearch(false);
   if (isWide()) showHelpIfEmpty();
   $('splash').classList.add('hidden');
+  if (serverUpdate && serverUpdate.n && localStorage.getItem('lastUpdate') !== serverUpdate.date) {
+    localStorage.setItem('lastUpdate', serverUpdate.date);
+    if (typeof toast === 'function') toast(`Đã nhận cập nhật từ máy tính (${serverUpdate.n} thay đổi).`);
+  }
 }
 function showHelpIfEmpty() { if (!cur) $('detail').innerHTML = "<div class='empty'>Gõ từ cần tra vào ô tìm kiếm.</div>"; }
 start();

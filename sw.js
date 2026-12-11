@@ -1,5 +1,5 @@
 // Lưu app và dữ liệu vào máy để dùng khi không có mạng.
-const APP = 'tudien-app-v1';      // tăng số này khi sửa giao diện
+const APP = 'tudien-app-v2';      // tăng số này khi sửa giao diện
 const DATA = 'tudien-data-v1';    // tăng số này khi đổi dữ liệu từ điển gốc
 const APP_FILES = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 const DATA_FILES = ['data/lv.json', 'data/vl.json'];
@@ -21,6 +21,13 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   const isData = url.pathname.includes('/data/');
+  if (url.pathname.endsWith('/data/updates.json')) {
+    // Bản cập nhật từ app Windows: luôn hỏi mạng trước, mất mạng thì dùng bản đã lưu
+    e.respondWith(caches.open(DATA).then(c => fetch(e.request, { cache: 'no-store' })
+      .then(r => { if (r.ok) c.put('data/updates.json', r.clone()); return r; })
+      .catch(async () => (await c.match('data/updates.json')) || new Response('{}', { headers: { 'Content-Type': 'application/json' } }))));
+    return;
+  }
   if (isData) {
     // Dữ liệu: lấy trong máy trước, chỉ tải khi chưa có
     e.respondWith(caches.open(DATA).then(async c => (await c.match(e.request)) || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; })));
