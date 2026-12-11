@@ -408,15 +408,16 @@ function wire() {
   $('eMeaning').addEventListener('input', pv); $('eWord').addEventListener('input', pv);
   // Vuốt từ trái sang phải ở bất kỳ đâu trên trang nghĩa để quay lại danh sách (trang trượt theo ngón tay)
   const dp = $('detailPane');
-  let sx = null, sy = 0, dx = 0, mode = 0;          // mode: 0 chưa rõ, 1 vuốt ngang, -1 cuộn dọc
+  let sx = null, sy = 0, dx = 0, mode = 0, st = 0;          // mode: 0 chưa rõ, 1 vuốt ngang, -1 cuộn dọc
   dp.addEventListener('touchstart', e => {
     if (isWide() || e.touches.length > 1) { sx = null; return; }
-    const t = e.touches[0]; sx = t.clientX; sy = t.clientY; dx = 0; mode = 0;
+    const t = e.touches[0]; sx = t.clientX; sy = t.clientY; dx = 0; mode = 0; st = Date.now();
+    dp.style.transition = ''; dp.style.transform = '';
   }, { passive: true });
   dp.addEventListener('touchmove', e => {
     if (sx === null) return;
     const t = e.touches[0], mx = t.clientX - sx, my = t.clientY - sy;
-    if (mode === 0 && (Math.abs(mx) > 10 || Math.abs(my) > 10)) mode = (mx > 0 && Math.abs(mx) > Math.abs(my) * 1.5) ? 1 : -1;
+    if (mode === 0 && (Math.abs(mx) > 8 || Math.abs(my) > 8)) mode = (mx > 0 && Math.abs(mx) > Math.abs(my)) ? 1 : -1;
     if (mode !== 1) return;
     e.preventDefault();
     dx = Math.max(0, mx);
@@ -426,38 +427,13 @@ function wire() {
   const endSwipe = () => {
     if (sx === null) return;
     sx = null;
+    dp.style.transition = ''; dp.style.transform = '';      // luôn trả trang về trạng thái bình thường
     if (mode !== 1) return;
-    dp.style.transition = ''; dp.style.transform = '';
-    if (dx > Math.min(100, dp.clientWidth * 0.25)) closeDetail();
+    const fast = dx > 40 && Date.now() - st < 300;          // vuốt nhanh một cái cũng được
+    if (fast || dx > Math.min(90, dp.clientWidth * 0.22)) closeDetail();
   };
   dp.addEventListener('touchend', endSwipe, { passive: true });
   dp.addEventListener('touchcancel', endSwipe, { passive: true });
-  // Vuốt từ phải sang trái trên danh sách để mở lại nghĩa của từ đang chọn
-  const lp = $('listPane');
-  let lx = null, ly = 0, ldx = 0, lmode = 0;
-  lp.addEventListener('touchstart', e => {
-    if (isWide() || !cur || e.touches.length > 1) { lx = null; return; }
-    const t = e.touches[0]; lx = t.clientX; ly = t.clientY; ldx = 0; lmode = 0;
-  }, { passive: true });
-  lp.addEventListener('touchmove', e => {
-    if (lx === null) return;
-    const t = e.touches[0], mx = t.clientX - lx, my = t.clientY - ly;
-    if (lmode === 0 && (Math.abs(mx) > 10 || Math.abs(my) > 10)) lmode = (mx < 0 && Math.abs(mx) > Math.abs(my) * 1.5) ? 1 : -1;
-    if (lmode !== 1) return;
-    e.preventDefault();
-    ldx = Math.min(0, mx);
-    dp.style.transition = 'none';
-    dp.style.transform = `translateX(${dp.clientWidth + ldx}px)`;
-  }, { passive: false });
-  const endListSwipe = () => {
-    if (lx === null) return;
-    lx = null;
-    if (lmode !== 1) return;
-    dp.style.transition = ''; dp.style.transform = '';
-    if (-ldx > Math.min(100, dp.clientWidth * 0.25)) openDetail();
-  };
-  lp.addEventListener('touchend', endListSwipe, { passive: true });
-  lp.addEventListener('touchcancel', endListSwipe, { passive: true });
 }
 
 // ================= Khởi động =================
