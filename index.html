@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Từ điển Lào">
+<meta name="theme-color" content="#1565c0">
+<title>Từ điển Lào - Việt</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="lv">
+<div id="app">
+  <header id="top">
+    <div class="row1">
+      <div class="seg" role="tablist">
+        <button id="segLV" class="on">ລາວ → Việt</button>
+        <button id="segVL">Việt → ລາວ</button>
+      </div>
+      <button id="btnMenu" class="icon" aria-label="Menu">☰</button>
+    </div>
+    <div class="row2">
+      <input id="q" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+             enterkeyhint="search" placeholder="Gõ từ cần tra (Lào hoặc Việt)...">
+      <button id="btnClear" class="icon clear" aria-label="Xoá">✕</button>
+    </div>
+    <div class="row3">
+      <label><input id="chkMeaning" type="checkbox"> Tìm cả trong nghĩa</label>
+      <span id="lblCount"></span>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="listPane">
+      <ul id="list"></ul>
+      <button id="fabAdd" class="fab" aria-label="Thêm từ">＋</button>
+    </section>
+    <section id="detailPane">
+      <div class="dbar">
+        <button id="btnBack" class="tbtn">‹ Danh sách</button>
+        <span class="sp"></span>
+        <button id="btnPrev" class="tbtn" aria-label="Từ trước">◀</button>
+        <button id="btnNext" class="tbtn" aria-label="Từ sau">▶</button>
+        <button id="btnEdit" class="tbtn" aria-label="Sửa">✏️</button>
+        <button id="btnDel" class="tbtn" aria-label="Xoá">🗑</button>
+      </div>
+      <article id="detail" class="detail"></article>
+    </section>
+  </main>
+</div>
+
+<div id="splash"><div><div class="logo">ລ</div><p id="splashMsg">Đang mở từ điển...</p><div class="bar"><i id="splashBar"></i></div></div></div>
+
+<div id="menuSheet" class="sheet hidden">
+  <div class="sheetBox">
+    <h2>Tuỳ chọn</h2>
+    <div class="fontRow">Cỡ chữ: <button id="fMinus">A−</button><span id="fVal"></span><button id="fPlus">A+</button></div>
+    <button class="mi" id="mAdd">➕ Thêm từ mới</button>
+    <button class="mi" id="mExport">💾 Sao lưu các từ đã thêm / sửa / xoá</button>
+    <button class="mi" id="mImport">📂 Nhập bản sao lưu</button>
+    <button class="mi" id="mReset">↩️ Khôi phục dữ liệu gốc</button>
+    <button class="mi" id="mHelp">❓ Hướng dẫn sử dụng</button>
+    <p id="mInfo" class="info"></p>
+    <button class="mi close" id="mClose">Đóng</button>
+  </div>
+</div>
+<input id="fileImport" type="file" accept=".json,application/json" hidden>
+
+<div id="editSheet" class="sheet hidden">
+  <div class="sheetBox edit">
+    <div class="ebar">
+      <button id="eCancel" class="tbtn">Huỷ</button>
+      <h2 id="eTitle">Sửa từ</h2>
+      <button id="eSave" class="tbtn save">Lưu</button>
+    </div>
+    <label>Từ điển
+      <select id="eDict"><option value="0">Lào → Việt</option><option value="1">Việt → Lào</option></select>
+    </label>
+    <label>Từ <input id="eWord" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></label>
+    <div class="etools">Nghĩa
+      <button id="eBold"><b>B</b> Đậm</button><button id="eItal"><i>I</i> Nghiêng</button>
+    </div>
+    <textarea id="eMeaning" rows="8" spellcheck="false"></textarea>
+    <label>Từ liên quan (cách nhau bằng dấu ;)<input id="eRelated" type="text" autocomplete="off" autocapitalize="off"></label>
+    <div class="pvh">Xem trước</div>
+    <div id="ePreview" class="detail"></div>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>
