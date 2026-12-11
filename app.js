@@ -406,10 +406,58 @@ function wire() {
   $('eItal').onclick = () => wrapSel('i');
   let pt; const pv = () => { clearTimeout(pt); pt = setTimeout(preview, 250); };
   $('eMeaning').addEventListener('input', pv); $('eWord').addEventListener('input', pv);
-  // Vuốt từ mép trái sang phải để quay lại danh sách
-  let sx = null, sy = 0;
-  $('detailPane').addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX < 40 ? t.clientX : null; sy = t.clientY; }, { passive: true });
-  $('detailPane').addEventListener('touchend', e => { if (sx === null) return; const t = e.changedTouches[0]; if (t.clientX - sx > 80 && Math.abs(t.clientY - sy) < 60) closeDetail(); sx = null; }, { passive: true });
+  // Vuốt từ trái sang phải ở bất kỳ đâu trên trang nghĩa để quay lại danh sách (trang trượt theo ngón tay)
+  const dp = $('detailPane');
+  let sx = null, sy = 0, dx = 0, mode = 0;          // mode: 0 chưa rõ, 1 vuốt ngang, -1 cuộn dọc
+  dp.addEventListener('touchstart', e => {
+    if (isWide() || e.touches.length > 1) { sx = null; return; }
+    const t = e.touches[0]; sx = t.clientX; sy = t.clientY; dx = 0; mode = 0;
+  }, { passive: true });
+  dp.addEventListener('touchmove', e => {
+    if (sx === null) return;
+    const t = e.touches[0], mx = t.clientX - sx, my = t.clientY - sy;
+    if (mode === 0 && (Math.abs(mx) > 10 || Math.abs(my) > 10)) mode = (mx > 0 && Math.abs(mx) > Math.abs(my) * 1.5) ? 1 : -1;
+    if (mode !== 1) return;
+    e.preventDefault();
+    dx = Math.max(0, mx);
+    dp.style.transition = 'none';
+    dp.style.transform = `translateX(${dx}px)`;
+  }, { passive: false });
+  const endSwipe = () => {
+    if (sx === null) return;
+    sx = null;
+    if (mode !== 1) return;
+    dp.style.transition = ''; dp.style.transform = '';
+    if (dx > Math.min(100, dp.clientWidth * 0.25)) closeDetail();
+  };
+  dp.addEventListener('touchend', endSwipe, { passive: true });
+  dp.addEventListener('touchcancel', endSwipe, { passive: true });
+  // Vuốt từ phải sang trái trên danh sách để mở lại nghĩa của từ đang chọn
+  const lp = $('listPane');
+  let lx = null, ly = 0, ldx = 0, lmode = 0;
+  lp.addEventListener('touchstart', e => {
+    if (isWide() || !cur || e.touches.length > 1) { lx = null; return; }
+    const t = e.touches[0]; lx = t.clientX; ly = t.clientY; ldx = 0; lmode = 0;
+  }, { passive: true });
+  lp.addEventListener('touchmove', e => {
+    if (lx === null) return;
+    const t = e.touches[0], mx = t.clientX - lx, my = t.clientY - ly;
+    if (lmode === 0 && (Math.abs(mx) > 10 || Math.abs(my) > 10)) lmode = (mx < 0 && Math.abs(mx) > Math.abs(my) * 1.5) ? 1 : -1;
+    if (lmode !== 1) return;
+    e.preventDefault();
+    ldx = Math.min(0, mx);
+    dp.style.transition = 'none';
+    dp.style.transform = `translateX(${dp.clientWidth + ldx}px)`;
+  }, { passive: false });
+  const endListSwipe = () => {
+    if (lx === null) return;
+    lx = null;
+    if (lmode !== 1) return;
+    dp.style.transition = ''; dp.style.transform = '';
+    if (-ldx > Math.min(100, dp.clientWidth * 0.25)) openDetail();
+  };
+  lp.addEventListener('touchend', endListSwipe, { passive: true });
+  lp.addEventListener('touchcancel', endListSwipe, { passive: true });
 }
 
 // ================= Khởi động =================
