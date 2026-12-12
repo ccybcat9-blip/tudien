@@ -197,7 +197,7 @@ function setDict(d, rerun = true) {
   updateCount();
   if (rerun) runSearch(false);
 }
-function updateCount() { $('mInfo').textContent = `${sorted[0].length.toLocaleString('vi')} từ Lào-Việt, ${sorted[1].length.toLocaleString('vi')} từ Việt-Lào.`; }
+function updateCount() { $('mInfo').textContent = `Phiên bản ${$('appVersion').textContent} · Tác giả: Phạm Hồng Quang · ${sorted[0].length.toLocaleString('vi')} từ Lào-Việt, ${sorted[1].length.toLocaleString('vi')} từ Việt-Lào.`; }
 
 function autoDetect() {
   if ($('chkMeaning').checked) return;

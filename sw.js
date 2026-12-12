@@ -1,5 +1,5 @@
 // Lưu app và dữ liệu vào máy để dùng khi không có mạng.
-const APP = 'tudien-app-v5';      // tăng số này khi sửa giao diện
+const APP = 'tudien-app-v6';      // tăng số này khi sửa giao diện
 const DATA = 'tudien-data-v1';    // tăng số này khi đổi dữ liệu từ điển gốc
 const APP_FILES = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 const DATA_FILES = ['data/lv.json', 'data/vl.json'];

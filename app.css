@@ -60,6 +60,7 @@ body.showDetail #detailPane{transform:none}
 #splash .bar{width:220px;height:6px;border-radius:3px;background:rgba(255,255,255,.3);margin:12px auto;overflow:hidden}
 #splash .bar i{display:block;height:100%;width:0;background:#fff;transition:width .2s}
 #splash.hidden{display:none}
+#splash .credit{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 28px);font-size:15px;line-height:1.6;opacity:.9;margin:0}
 
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 .sheet.hidden,#toast.hidden{display:none}
