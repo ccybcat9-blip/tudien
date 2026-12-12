@@ -204,6 +204,7 @@ const isWide = () => matchMedia('(min-width:700px)').matches;
 
 function setDict(d, rerun = true) {
   dict = d;
+  try { localStorage.setItem('dict', d); } catch (e) {}
   document.body.className = document.body.className.replace(/\b(lv|vl)\b/g, '').trim() + (d ? ' vl' : ' lv');
   $('segLV').classList.toggle('on', d === 0);
   $('segVL').classList.toggle('on', d === 1);
@@ -448,7 +449,9 @@ function wire() {
     if (sx === null) return;
     const t = e.changedTouches[0], dx = t.clientX - sx, dy = Math.abs(t.clientY - sy);
     sx = null;
-    if (dx > 60 && dy < dx * 0.7) $('btnBack').click();
+    // Chờ một chút: nếu iPhone đã tự "quay lại" bằng cử chỉ vuốt mép của hệ thống thì không quay lại thêm lần nữa
+    // (quay lại 2 lần làm app tải lại từ đầu và nhảy về từ điển Lào - Việt)
+    if (dx > 60 && dy < dx * 0.7) setTimeout(() => { if (document.body.classList.contains('showDetail')) $('btnBack').click(); }, 120);
   }, { passive: true });
 }
 
@@ -500,7 +503,7 @@ async function start() {
     $('splashMsg').innerHTML = 'Không tải được dữ liệu từ điển.<br>Lần mở đầu tiên cần có mạng.<br><br><small>' + esc(e.message || e) + '</small>';
     return;
   }
-  setDict(0, false);
+  setDict(+localStorage.getItem('dict') === 1 ? 1 : 0, false);   // nhớ từ điển đang dùng lần trước
   runSearch(false);
   if (isWide()) showHelpIfEmpty();
   $('splash').classList.add('hidden');
