@@ -278,9 +278,11 @@ function showNotFound(q) {
   const b = $('addHere'); if (b) b.onclick = () => openEditor(null);
 }
 // Mở trang nghĩa thì ghi thêm 1 bước vào lịch sử, để nút/vuốt Quay lại của Android đưa về danh sách thay vì thoát app
+// iPhone/iPad: không ghi lịch sử (cử chỉ vuốt mép của iOS sẽ làm màn hình nháy); dùng vuốt riêng của app
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function openDetail() {
   document.body.classList.add('showDetail'); $('q').blur();
-  if (!isWide() && !(history.state && history.state.d)) history.pushState({ d: 1 }, '');
+  if (!isIOS && !isWide() && !(history.state && history.state.d)) history.pushState({ d: 1 }, '');
 }
 function closeDetail() {
   if (history.state && history.state.d) history.back();      // popstate sẽ đóng trang nghĩa
@@ -290,7 +292,7 @@ window.addEventListener('popstate', () => {
   const sheet = ['editSheet', 'menuSheet'].map($).find(x => !x.classList.contains('hidden'));
   if (sheet) {                                                // đang mở bảng sửa/menu: Quay lại chỉ đóng bảng đó
     sheet.classList.add('hidden');
-    if (document.body.classList.contains('showDetail')) history.pushState({ d: 1 }, '');
+    if (!isIOS && document.body.classList.contains('showDetail')) history.pushState({ d: 1 }, '');
     return;
   }
   document.body.classList.remove('showDetail');
@@ -451,7 +453,7 @@ function wire() {
     sx = null;
     // Chờ một chút: nếu iPhone đã tự "quay lại" bằng cử chỉ vuốt mép của hệ thống thì không quay lại thêm lần nữa
     // (quay lại 2 lần làm app tải lại từ đầu và nhảy về từ điển Lào - Việt)
-    if (dx > 60 && dy < dx * 0.7) setTimeout(() => { if (document.body.classList.contains('showDetail')) $('btnBack').click(); }, 120);
+    if (dx > 60 && dy < dx * 0.7) setTimeout(() => { if (document.body.classList.contains('showDetail')) $('btnBack').click(); }, isIOS ? 0 : 120);
   }, { passive: true });
 }
 
