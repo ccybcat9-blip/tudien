@@ -169,6 +169,11 @@ function breakSegment(seg, afterBr = false) {
     }
     if (!/\s/.test(c)) textSince++;
   }
+  // Dòng tự xuống dòng không có ":" nhưng có phần in nghiêng và không bắt đầu bằng từ loại (ຄ., ນ., dt....) → cũng là ví dụ
+  if (!lineIsExample && !cuts.length && afterBr && seg.includes('<i>') && !seg.trimStart().startsWith("<b class='sn'>") && !seg.trimStart().startsWith("<span class='bul'>")) {
+    const plainText = decode(seg.replace(/<[^>]+>/g, '')).trim();
+    if (plainText && !/^\S{1,5}\.(\s|$)/.test(plainText)) lineIsExample = true;
+  }
   const Bul = "<span class='bul'>•</span>";
   if (!cuts.length) return lineIsExample ? Bul + seg.trimStart() : seg;
   let out = '', pos = 0;
