@@ -188,7 +188,11 @@ function breakSegment(seg, afterBr = false) {
   return lineIsExample ? Bul + out.trimStart() : out;
 }
 
-function entryHtml(e) {
+// Dữ liệu gốc có ~4.700 chỗ dấu chữ Lào bị gõ lặp (ví dụ ເວົ້ົ້າ). Windows tự ẩn, còn iPhone hiện thành vòng tròn chấm → bỏ dấu lặp khi hiển thị.
+const LaoMarks = /[\u0eb1\u0eb4-\u0ebc\u0ec8-\u0ecd]{2,}/g;
+const fixLao = s => s && s.replace(LaoMarks, r => [...new Set(r)].join(''));
+function entryHtml(e) { return fixLao(entryHtml0(e)); }
+function entryHtml0(e) {
   let h = `<h1>${esc(e.w)}</h1>${format(removeRepeatedHeadword(e.m, e.w))}`;
   const rel = (e.r || '').split('|').filter(Boolean);
   if (rel.length) h += "<div class='rel'>Từ liên quan: " + rel.map(w => `<a data-w="${esc(w)}">${esc(w)}</a>`).join('') + '</div>';
@@ -250,7 +254,7 @@ function runSearch(openFirst, selectId = 0) {
 function renderList() {
   const ul = $('list');
   const frag = document.createDocumentFragment();
-  list.forEach((e, i) => { const li = document.createElement('li'); li.textContent = e.w; li.dataset.i = i; frag.appendChild(li); });
+  list.forEach((e, i) => { const li = document.createElement('li'); li.textContent = fixLao(e.w); li.dataset.i = i; frag.appendChild(li); });
   ul.replaceChildren(frag);
   if (!list.length) ul.innerHTML = "<li class='msg'>Không có kết quả.</li>";
 }
