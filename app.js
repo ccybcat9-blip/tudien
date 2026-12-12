@@ -262,8 +262,24 @@ function showNotFound(q) {
     : "<div class='empty'>Gõ từ cần tra vào ô tìm kiếm.</div>";
   const b = $('addHere'); if (b) b.onclick = () => openEditor(null);
 }
-function openDetail() { document.body.classList.add('showDetail'); $('q').blur(); }
-function closeDetail() { document.body.classList.remove('showDetail'); }
+// Mở trang nghĩa thì ghi thêm 1 bước vào lịch sử, để nút/vuốt Quay lại của Android đưa về danh sách thay vì thoát app
+function openDetail() {
+  document.body.classList.add('showDetail'); $('q').blur();
+  if (!isWide() && !(history.state && history.state.d)) history.pushState({ d: 1 }, '');
+}
+function closeDetail() {
+  if (history.state && history.state.d) history.back();      // popstate sẽ đóng trang nghĩa
+  else document.body.classList.remove('showDetail');
+}
+window.addEventListener('popstate', () => {
+  const sheet = ['editSheet', 'menuSheet'].map($).find(x => !x.classList.contains('hidden'));
+  if (sheet) {                                                // đang mở bảng sửa/menu: Quay lại chỉ đóng bảng đó
+    sheet.classList.add('hidden');
+    if (document.body.classList.contains('showDetail')) history.pushState({ d: 1 }, '');
+    return;
+  }
+  document.body.classList.remove('showDetail');
+});
 function setFont(px) { fontPx = Math.max(12, Math.min(40, px)); localStorage.setItem('fontPx', fontPx); document.documentElement.style.setProperty('--fs', fontPx + 'px'); $('fVal').textContent = fontPx; }
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.add('hidden'), 2200); }
 
