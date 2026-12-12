@@ -142,13 +142,16 @@ function breakFirstExamples(m) {
   let out = '', segStart = 0;
   for (const end of bounds) {
     if (end < segStart) continue;
-    out += breakSegment(m.substring(segStart, end));
+    out += breakSegment(m.substring(segStart, end), segStart >= 4 && m.substring(segStart - 4, segStart) === '<br>');
     segStart = end;
   }
   return out + m.substring(segStart);
 }
 
-function breakSegment(seg) {
+function breakSegment(seg, afterBr = false) {
+  // Dòng người dùng tự xuống dòng mà là câu ví dụ "...: ..." thì cũng thụt vào và có dấu •
+  let lineIsExample = false;
+  let canBeExample = afterBr && !seg.trimStart().startsWith("<b class='sn'>") && !seg.trimStart().startsWith("<span class='bul'>");
   let inTag = false, paren = 0, lastDot = -1, textSince = 0;
   const cuts = [];
   for (let i = 0; i < seg.length; i++) {
@@ -159,10 +162,15 @@ function breakSegment(seg) {
     if (c === '(') paren++;
     else if (c === ')') { if (paren > 0) paren--; }
     else if (paren === 0 && c === '.') { if (textSince > 3) lastDot = i; }
-    else if (paren === 0 && c === ':') { if (lastDot >= 0) cuts.push(lastDot + 1); lastDot = -1; }
+    else if (paren === 0 && c === ':') {
+      if (lastDot >= 0) cuts.push(lastDot + 1);
+      else if (canBeExample && !cuts.length) lineIsExample = true;
+      canBeExample = false; lastDot = -1;
+    }
     if (!/\s/.test(c)) textSince++;
   }
-  if (!cuts.length) return seg;
+  const Bul = "<span class='bul'>•</span>";
+  if (!cuts.length) return lineIsExample ? Bul + seg.trimStart() : seg;
   let out = '', pos = 0;
   for (let cut of cuts) {
     const mm = seg.substring(cut).match(/^(\s*<\/[bi]>)*/);
@@ -171,7 +179,8 @@ function breakSegment(seg) {
     pos = cut;
     while (pos < seg.length && /\s/.test(seg[pos])) pos++;
   }
-  return out + seg.substring(pos);
+  out += seg.substring(pos);
+  return lineIsExample ? Bul + out.trimStart() : out;
 }
 
 function entryHtml(e) {
